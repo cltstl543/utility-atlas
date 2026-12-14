@@ -1,0 +1,120 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #142e29;
+  --green: #11493e;
+  --muted: #516660;
+  --edge: #dbe4de;
+  font: 100%/1.55 system-ui, sans-serif;
+  color: var(--ink);
+  background: #fafbf8;
+}
+body, h1, h2, h3, p { margin: 0 }
+body { min-height: 100vh; display: flex; flex-direction: column }
+[hidden] { display: none !important }
+a { color: var(--green); text-underline-offset: 4px }
+button, input { font: inherit; color: inherit }
+button, nav a, .back { font-size: .94rem; font-weight: 600; text-decoration: none }
+button { cursor: pointer; background: none; border: 0; min-height: 44px; padding: 0 16px }
+button:disabled { cursor: default; opacity: .65 }
+:focus-visible { outline: 3px solid #b64d15; outline-offset: 3px }
+.skip { position: absolute; top: -100px; padding: 10px; background: white }
+.skip:focus { top: 4px }
+.wrap { width: min(1120px, 91%); margin-inline: auto }
+header { border-bottom: 1px solid var(--edge); background: white }
+nav, .brand, .toolbar, .note, .eyebrow, #copy { display: flex; align-items: center }
+nav { min-height: 76px; gap: 28px }
+nav a { padding-block: 12px }
+nav a:hover, .back:hover, button:hover { text-decoration: underline }
+.brand { margin-right: auto; gap: 10px; font-size: 1.3rem; font-weight: 750; letter-spacing: -.04em; color: var(--ink) }
+footer { border-top: 1px solid var(--edge); color: var(--muted); font-size: .88rem }
+footer span { margin-right: auto }
+footer a { font-size: inherit }
+main { flex: 1; padding-block: 32px 64px }
+h1, h2, h3 { line-height: 1.2; letter-spacing: -.035em }
+h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 14px }
+h2 { font-size: 1.55rem }
+h3 { font-size: 1.2rem }
+p, small { color: var(--muted) }
+.hero { background: #e5f3ea url(/map.svg) right center / auto 100% no-repeat; padding: 42px; border-radius: 22px }
+.hero h1 { font-size: clamp(2rem, 4.4vw, 3.55rem); letter-spacing: -.055em; color: #103d32 }
+.eyebrow, .note { gap: 7px; font-size: .88rem }
+.eyebrow { margin-bottom: 16px; color: #22604d; font-weight: 650 }
+.lock, .copy { width: 17px; height: 17px; flex-shrink: 0 }
+.hero p, .detail > h1 + p { font-size: 1.1rem; color: #405e54 }
+.toolbar { justify-content: space-between; flex-wrap: wrap; gap: 12px }
+#tools { padding-top: 34px }
+#tools .toolbar { margin-bottom: 20px }
+h2 span { color: var(--muted); font-size: 1rem; font-weight: 500; vertical-align: middle }
+#filters { display: flex; flex-wrap: wrap; gap: 6px }
+#filters button { color: var(--muted); border-radius: 28px }
+#filters [aria-pressed=true] { background: var(--green); color: white }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 18px }
+.card { padding: 24px; border: 1px solid var(--edge); border-radius: 16px; background: white; text-decoration: none; color: inherit; box-shadow: 0 2px 3px #1f433308 }
+.card:hover, .card:focus-visible { border-color: #609581; box-shadow: 0 4px 14px #1f433310 }
+.arrow { float: right; color: #668177; margin-top: 9px }
+.card:hover .arrow { color: var(--green) }
+.badge { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 12px }
+.g0 { background: #eeeafc; color: #6047a6 }
+.g1 { background: #e1f3eb; color: #187053 }
+.g2 { background: #fff0de; color: #a64e14 }
+.card h3 { margin: 20px 0 8px }
+.card p { font-size: .96rem }
+.detail { max-width: 930px; margin: auto }
+.back { display: inline-block; padding: 10px 0; margin-bottom: 16px }
+form { display: grid; grid-template-columns: 1.15fr 1fr; margin: 30px 0 12px; background: white; border: 1px solid var(--edge); border-radius: 18px }
+.inputs, .results { padding: 30px; min-width: 0 }
+.inputs { display: grid; align-content: start; gap: 16px }
+.inputs button { color: var(--green); padding-right: 2px; text-decoration: underline }
+label { font-weight: 600; font-size: .94rem }
+input { display: block; width: 100%; padding: 10px 12px; margin-top: 5px; border: 1px solid #80988e; border-radius: 8px }
+.error { font-size: .9rem; color: #a42a1e }
+[aria-invalid] { border-color: #a42a1e }
+.results { display: flex; flex-direction: column; justify-content: center; background: var(--green); color: white; border-radius: 0 17px 17px 0 }
+output { font-size: .94rem; color: #d1ece0; overflow-wrap: anywhere }
+output span, output strong, small { display: block }
+output strong { font-size: 1.24rem; font-variant-numeric: tabular-nums; color: white }
+output span:first-child strong { font-size: 2.3rem; letter-spacing: -.04em; line-height: 1.3; margin-top: 6px }
+output span + span { border-top: 1px solid #ffffff40; margin-top: 18px; padding-top: 16px }
+#copy { gap: 8px; margin-top: 26px; border: 1px solid #a2c3af; align-self: start; border-radius: 8px }
+#copy:focus-visible { outline-color: white }
+#message { color: white; padding-top: 6px }
+article { max-width: 70ch; margin: 36px 0 }
+article p { line-height: 1.75; margin: 10px 0 24px }
+.info { margin: auto; max-width: 72ch }
+.info h2 { margin-top: 30px }
+.detail .grid { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 16px }
+@media (max-width: 1050px) {
+  .hero { background-size: 47% auto; padding: 32px }
+  .grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+@media (max-width: 760px) {
+  .hero { background-image: none; padding: 24px }
+  .hero p { font-size: 1rem }
+  form { grid-template-columns: 1fr }
+  .results { border-radius: 0 0 17px 17px }
+  .inputs, .results, .card { padding: 20px }
+  footer nav { flex-wrap: wrap; padding-block: 20px; gap: 12px }
+  footer span { width: 100% }
+  #filters { gap: 0 }
+  #filters button { font-size: .86rem; padding-inline: 10px }
+}
+@media (max-width: 620px) {
+  main { padding-block: 18px 36px }
+  .grid, .detail .grid { grid-template-columns: 1fr; gap: 12px }
+  header nav { gap: 14px; min-height: 64px }
+  header a { font-size: .86rem }
+  .brand { font-size: 1.08rem; gap: 6px }
+  .brand img { width: 30px; height: 30px }
+  #tools { padding-top: 24px }
+  #tools .toolbar { margin-bottom: 14px }
+  .card h3 { margin-top: 14px }
+  .hero { background: #e5f3ea url(/map.svg) right -52px top -12px / 200px auto no-repeat; padding-top: 22px }
+  .hero h1 { max-width: 12ch; margin-top: 32px }
+  .eyebrow { font-size: .8rem }
+}
+@media (max-width: 380px) {
+  .hero { background-image: none }
+  .hero h1 { margin-top: 10px }
+  #filters button { font-size: .8rem; padding-inline: 6px }
+  header nav { gap: 9px }
+}
