@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'no
 import { tools, origin } from './src/catalog.mjs';
 import { info } from './src/info.mjs';
 
+process.chdir(import.meta.dirname);
 const out = 'public';
 const { version } = JSON.parse(readFileSync('package.json'));
 const entries = Object.entries(tools);
