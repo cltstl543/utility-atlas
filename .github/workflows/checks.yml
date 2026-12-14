@@ -14,7 +14,7 @@ jobs:
   check:
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 9
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -26,7 +26,7 @@ jobs:
       - name: Wait for the production build and verify its content
         if: github.event_name == 'push'
         run: |
-          for delay in 30 45 60; do
+          for delay in 30 45 60 90 120; do
             sleep "$delay"
             node tests/health.mjs && exit 0
           done
