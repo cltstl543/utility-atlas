@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 250">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+      <path d="M0 0H36V36H0Z" fill="none" stroke="#649e86" stroke-opacity=".16"/>
+      <path d="M15 18h6m-3-3v6" stroke="#649e86" stroke-opacity=".5"/>
+    </pattern>
+    <linearGradient id="fade"><stop stop-color="#e5f3ea"/><stop offset=".4" stop-color="#e5f3ea" stop-opacity="0"/></linearGradient>
+    <path id="hill" d="M-130 0C-130-60-91-105-36-101S2-61 82-53 156 39 108 52 95 116 13 104-39 77-102 58Q-136 44-130 0Z" vector-effect="non-scaling-stroke"/>
+    <g id="lines" stroke="#74ac94" stroke-opacity=".58" fill="none">
+      <use href="#hill" transform="scale(0.15)"/>
+      <use href="#hill" transform="scale(0.27)"/>
+      <use href="#hill" transform="scale(0.39)"/>
+      <use href="#hill" transform="scale(0.51)"/>
+      <use href="#hill" transform="scale(0.63)"/>
+      <use href="#hill" transform="scale(0.75)"/>
+      <use href="#hill" transform="scale(0.87)"/>
+      <use href="#hill" transform="scale(0.99)"/>
+      <use href="#hill" transform="scale(1.11)"/>
+      <use href="#hill" transform="scale(1.23)"/>
+      <use href="#hill" transform="scale(1.35)"/>
+      <use href="#hill" transform="scale(1.47)"/>
+      <use href="#hill" transform="scale(1.59)"/>
+      <use href="#hill" transform="scale(1.71)"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h540v250H0z"/>
+  <use href="#lines" transform="translate(132 0) rotate(-27) scale(.86)"/>
+  <use href="#lines" transform="translate(430 238) rotate(-20) scale(1.02)"/>
+  <path fill="url(#fade)" d="M0 0h540v250H0z"/>
+  <path d="M112 184C180 208 273 181 246 141S198 53 258 51 327 155 403 112" stroke="#206a55" stroke-dasharray="6 7" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+  <circle cx="112" cy="184" r="7" fill="#fff" stroke="#206a55" stroke-width="4"/>
+  <circle cx="403" cy="112" r="12" fill="#ff8543" opacity=".3"/>
+  <circle cx="403" cy="112" r="5" fill="#b65122"/>
+  <path d="M403 107C395 96 377 79 377 62a26 26 0 1 1 52 0c0 17-18 34-26 45Z" fill="#ed743b" stroke="#fff" stroke-width="3"/>
+  <circle cx="403" cy="62" r="9" fill="#fff"/>
+  <g transform="translate(322 162) rotate(24)">
+    <circle r="49" fill="#fffdf6" stroke="#174c41" stroke-width="3"/>
+    <circle r="41" fill="none" stroke="#86a99c" stroke-width="4" stroke-dasharray="1.45 5"/>
+    <path fill="#a3bdb0" d="M0-7 36 0 0 7-36 0Z"/>
+    <path fill="#ed743b" d="M0-36 10 0H-10Z"/>
+    <path fill="#174c41" d="M0 36 10 0H-10Z"/>
+    <circle r="4" fill="#fff"/>
+  </g>
+</svg>

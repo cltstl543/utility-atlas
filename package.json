@@ -1,0 +1,11 @@
+{
+  "name": "utility-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "engines": { "node": ">=22.8" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "health": "node build.mjs && node tests/health.mjs"
+  }
+}
