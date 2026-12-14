@@ -17,7 +17,7 @@
 
 - 在 Cloudflare 的 Workers & Pages 选择现有 `utility-atlas`，核对 workers.dev 地址、免费计划、最新可用部署版本和回滚入口。记录旧版本 ID。确认没有需保留的动态脚本、绑定或路由。查看 Settings → Builds 的 Git 连接，避免创建同名服务或重复发布流程。
 - 如未连接，由账户持有人授权 Cloudflare 仅访问目标仓库。根目录为仓库根，生产分支为 main，Node 24。Wrangler 配置内的 build.command 会执行 `node build.mjs`。可留空 Workers Builds 独立构建命令，部署命令用 `npx --yes wrangler@4.173.1 deploy`。不要追加 `--assets .`。部署演练已覆盖 Wrangler 自定义构建。若控制台另有构建命令，先核对冲突。不要在 GitHub 存放个人密钥。
-- 先检查分支和 PR 测试，确认预览不会覆盖生产。合并后在 Workers Builds 确认触发来源、main 提交 SHA、构建日志和发布版本。再运行 `npm run health` 比对线上页面和资源。最后实际操作一个计算器，检查浏览器控制台、robots.txt 与 sitemap.xml。只有提交、构建、线上三者对应才记录自动部署成功。若没有预览权限，不向不明地址发布。
+- 分支预览命令使用 `npx wrangler preview`。保留 wrangler.toml 中空的 `[previews]`，让非交互式预览复用顶层静态资源配置，无需生产绑定。先检查 Cloudflare Workers Builds 和 GitHub Actions 两项结果，确认预览不会覆盖生产。合并后在 Workers Builds 确认触发来源、main 提交 SHA、构建日志和发布版本。再运行 `npm run health` 比对线上页面和资源。最后实际操作一个计算器，检查浏览器控制台、robots.txt 与 sitemap.xml。只有提交、构建、线上三者对应才记录自动部署成功。若没有预览权限，不向不明地址发布。
 
 ## 自动检查与版本
 

@@ -10,3 +10,6 @@ watch_dir = ["src", "build.mjs"]
 directory = "./public"
 html_handling = "auto-trailing-slash"
 not_found_handling = "404-page"
+
+# Non-interactive Wrangler previews reuse the top-level static assets.
+[previews]
