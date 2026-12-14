@@ -1,9 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
 import { tools, origin } from './src/catalog.mjs';
+import { integrations } from './ops/config.mjs';
 import { info } from './src/info.mjs';
 
 process.chdir(import.meta.dirname);
 const out = 'public';
+const { meta, beacon, key } = integrations(JSON.parse(readFileSync('ops/public.json')));
 const { version } = JSON.parse(readFileSync('package.json'));
 const entries = Object.entries(tools);
 const groups = [...new Set(Object.values(tools).map(tool => tool.group))];
@@ -30,6 +32,15 @@ mkdirSync(out);
 for (const name of ['mark.svg', 'map.svg', 'style.css', 'app.mjs', 'math.mjs', '_headers'])
   copyFileSync('src/' + name, out + '/' + name);
 
+writeFileSync(out + '/' + key + '.txt', key);
+if (beacon) {
+  copyFileSync('src/measure.mjs', out + '/measure.mjs');
+  const headers = readFileSync('src/_headers', 'utf8').replace("connect-src 'none'",
+    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src https://cloudflareinsights.com");
+  writeFileSync(out + '/_headers', headers);
+  info.privacy.sections[3] = ['Optional measurement', 'By default no analytics script runs. Selecting Share this page view loads Cloudflare Web Analytics for this page until you leave or reload. Cloudflare receives network and performance information such as IP address, page path, browser and referrer. We do not send calculator values as analytics events. The beacon uses no analytics cookies or persistent visitor identifiers. You can use every tool without sharing. There are no ads or affiliate links.'];
+}
+
 function page(route, title, description, body, type = 'WebPage', interactive = false) {
   const missing = route === '/404.html';
   const url = origin + route;
@@ -50,6 +61,8 @@ function page(route, title, description, body, type = 'WebPage', interactive = f
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}${title.includes('Utility Atlas') ? '' : ' | Utility Atlas'}</title>
 <meta name="description" content="${escape(description)}">
+${route === '/' ? meta : ''}
+${beacon && !missing ? '<script type="module" src="/measure.mjs"></script>' : ''}
 <meta name="theme-color" content="#11493e">
 ${missing ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>`}
@@ -64,6 +77,7 @@ ${interactive ? '<script type="module" src="/app.mjs"></script>' : ''}
 <a href="/#tools">All tools</a><a href="/about/">About</a>
 </nav></header>
 <main id="main" class="wrap">${body}</main>
+${beacon && !missing ? `<div class="wrap"><button hidden id="share-view" type="button" data-site="${beacon}" data-origin="${origin}">Share this page view with Cloudflare Web Analytics</button></div>` : ''}
 <footer><nav class="wrap" aria-label="Footer">
 <span>Utility Atlas · v${version}</span>
 <a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms</a>
@@ -99,12 +113,12 @@ function field([name, value, kind = 'decimal'], i) {
   const mode = ['seats','count','days'].includes(kind) ? 'numeric' : 'decimal';
   return `<div><label for="n${i}">${name}</label>
     <input id="n${i}" type="text" inputmode="${mode}" autocomplete="off" required
-      value="${value}" data-kind="${kind}" aria-describedby="n${i}-error">
+      value="${value}" data-kind="${kind}" aria-describedby="n${i}-error${i >= 4 ? ' cache-error' : ''}">
     <span class="error" id="n${i}-error"></span></div>`;
 }
 
 for (const [key, tool] of entries) {
-  page(path(tool), tool.title, tool.summary + ' See the formula and a worked example. Calculate locally without an account.',
+  page(path(tool), tool.extra ? tool.title + ' with prompt caching' : tool.title, tool.summary + ' See the formula and a worked example. Calculate locally without an account.',
     `<div class="detail">
     <a class="back" href="/#tools">← All tools</a>
     <h1>${tool.title}</h1><p>${tool.summary}</p>
@@ -113,6 +127,12 @@ for (const [key, tool] of entries) {
       <div class="inputs">
         <div class="toolbar"><h2>Inputs</h2><button type="reset">Reset</button></div>
         ${tool.fields.map(field).join('\n')}
+        ${tool.extra ? `<label class="cache"><input type="checkbox" id="enable-cache" aria-controls="cache-values"> Calculate prompt cache savings</label>
+        <div id="cache-values" hidden>
+          <small>Count reads and writes within total input. Use your own prices.</small>
+          ${tool.extra.map((item, i) => field(item, i + tool.fields.length)).join('')}
+          <span class="error" id="cache-error" role="alert"></span>
+        </div>` : ''}
         <small>Use a point or comma for decimals. Omit thousands separators.</small>
       </div>
       <div class="results">
@@ -124,6 +144,7 @@ for (const [key, tool] of entries) {
     <p class="note">${icon('lock')} Values stay in your browser.</p>
     <article><h2>How it works</h2><p>${tool.method}</p>
     <h3>Example</h3><p>${tool.example}</p>
+    ${tool.explanation ? `<h3>${tool.explanation[0]}</h3><p>${tool.explanation[1]}</p>` : ''}
     <h3>What to check</h3><p>${tool.tip}</p></article>
     <h2>Related tools</h2><div class="grid">${tool.related.map(card).join('')}</div>
     </div>`, 'WebApplication', true);

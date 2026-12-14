@@ -3,12 +3,15 @@ export const origin = 'https://utility-atlas.linshb0512.workers.dev';
 export const tools = {
   api: {
     slug: 'api-token-cost', title: 'API token cost calculator', group: 'AI & APIs',
-    summary: 'Price input and output tokens at separate rates per million.',
-    fields: [['Input tokens', '100000', 'count'], ['Output tokens', '20000', 'count'],
+    summary: 'Compare regular input, cache reads and writes. Find the break-even point for repeated prompts.',
+    fields: [['Total input tokens', '100000', 'count'], ['Output tokens', '20000', 'count'],
       ['Input rate (USD per million)', '1'], ['Output rate (USD per million)', '4']],
-    method: 'Multiply each token count by its own rate, add the two charges and divide by one million.',
-    example: 'With 100,000 input tokens at $1 per million and 20,000 output tokens at $4 per million, the two charges are $0.10 and $0.08. The total is $0.18.',
-    tip: 'For cached prompts, run the cached portion separately at its discounted rate. Check whether your provider bills reasoning tokens as output. Rates here are examples.',
+    extra: [['Cache read tokens', '0', 'count'], ['Read rate (USD per million)', '0.1'],
+      ['Cache write tokens', '0', 'count'], ['Write rate (USD per million)', '1.25']],
+    method: 'Total input includes ordinary tokens, reads and writes. Subtract reads and writes once. Multiply each group and the output by their separate rates, add the charges and divide by one million. Leave writes at zero if your provider only reports reads.',
+    example: 'Of 100,000 input tokens, suppose 60,000 are cache reads and 10,000 are writes. That leaves 30,000 ordinary tokens. At $1, $0.10 and $1.25 per million for ordinary input, reads and writes respectively, input costs $0.0485. With 20,000 output tokens at $4 per million, the total is $0.1285. Without caching it is $0.18.',
+    tip: 'Use non-overlapping counts from the usage report. If the input count excludes reads or writes, add those back to get total input. Use the full write price including any premium. Each run assumes one write rate and excludes separate storage fees. Prices here are examples.',
+    explanation: ['How many cache hits pay for a write?', 'For the same prompt prefix, divide the extra cost of writing it by the saving per read and round up. A write at $1.25 instead of $1 adds $0.25 per million tokens. Each $0.10 read saves $0.90 per million, so one hit covers the premium. Count only hits before the cache expires.'],
     related: ['requests', 'subscription']
   },
   transfer: {

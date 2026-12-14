@@ -4,7 +4,9 @@ import https from 'node:https';
 import { origin } from '../src/catalog.mjs';
 
 const base = process.env.ATLAS_URL || origin;
+const { indexNowKey } = JSON.parse(readFileSync('ops/public.json'));
 const checks = [
+  ['/' + indexNowKey + '.txt', 'text/plain', indexNowKey + '.txt'],
   ['/', 'text/html', 'index.html'],
   ['/api-token-cost/', 'text/html', 'api-token-cost/index.html'],
   ['/app.mjs', 'javascript', 'app.mjs'],
@@ -50,7 +52,7 @@ for (const [path, type, local] of checks) {
       throw Error('Production HTML has a noindex header');
     // Cloudflare can append its own robots rules and local Wrangler injects a reload script.
     const matches = local === 'robots.txt' ? actual.includes('Sitemap: ' + origin + '/sitemap.xml')
-      : type === 'text/html' ? actual.includes(expected.split('<body>')[1].split('</body>')[0])
+      : type === 'text/html' ? actual.includes(expected.split('<body>')[1].split('</body>')[0]) && (base !== origin || actual === expected)
       : actual === expected;
     if (!matches) throw Error('HTTP ' + response.status + ' but content differs from this build');
     console.log(response.status, path, 'matches');

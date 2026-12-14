@@ -58,3 +58,17 @@ test('binary boundaries and time units', () => {
   assert.equal(run('transfer', '10.8', '1')[0], '1d');
   assert.equal(run('transfer', '0.44999', '1')[0], '1h');
 });
+
+test('cache pricing counts each token once and separates cost from savings', () => {
+  const cache = (...values) => Object.fromEntries(calculations.api(values.map(v => parseInput(String(v)))));
+  const example = cache(100000, 20000, 1, 4, 60000, 0.1, 10000, 1.25);
+  assert.equal(example['Total cost'], '$0.1285');
+  assert.equal(example.Savings, '$0.0515');
+  assert.equal(example['Hits to cover one write'], '1');
+  const loss = cache(1000000, 0, 1, 0, 0, 0.5, 1000000, 2.1);
+  assert.equal(loss['Extra cost'], '$1.10');
+  assert.equal(loss['Hits to cover one write'], '3');
+  assert.equal(cache(10, 0, 1, 0, 10, 1, 0, 2)['Hits to cover one write'], 'Never at this rate');
+  assert.equal(cache(10, 0, 1, 0, 0, 0, 0, 1)['Hits to cover one write'], '0 (no premium)');
+  assert.throws(() => cache(99, 0, 1, 0, 50, 0, 50, 1), /cannot exceed/);
+});

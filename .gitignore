@@ -4,3 +4,6 @@
 .dev.vars*
 .env*
 __pycache__/
+
+/ops/*.private.json
+/reports/

@@ -45,8 +45,24 @@ function duration(n, d) {
 
 // Each calculator returns ordered label/value pairs, with the main result first.
 export const calculations = {
-  api([input, output, inRate, outRate]) {
+  api([input, output, inRate, outRate, reads, readRate, writes, writeRate]) {
     const d = square * million;
+    if (reads !== undefined) {
+      if (reads + writes > input) throw new RangeError('Cache reads plus writes cannot exceed total input.');
+      const ordinary = (input - reads - writes) * inRate;
+      const cached = reads * readRate + writes * writeRate;
+      const total = ordinary + cached + output * outRate;
+      const baseline = input * inRate + output * outRate;
+      const premium = writeRate - inRate;
+      const saving = inRate - readRate;
+      const hits = premium <= 0n ? '0 (no premium)' : saving <= 0n ? 'Never at this rate'
+        : ((premium + saving - 1n) / saving).toLocaleString('en-US');
+      return [['Total cost', usd(total, d)], ['Ordinary input', usd(ordinary, d)],
+        ['Cache reads', usd(reads * readRate, d)], ['Cache writes', usd(writes * writeRate, d)],
+        ['Output cost', usd(output * outRate, d)], ['Without caching', usd(baseline, d)],
+        total > baseline ? ['Extra cost', usd(total - baseline, d)] : ['Savings', usd(baseline - total, d)],
+        ['Hits to cover one write', hits]];
+    }
     return [['Total cost', usd(input * inRate + output * outRate, d)],
       ['Input cost', usd(input * inRate, d)], ['Output cost', usd(output * outRate, d)]];
   },

@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node build.mjs && node --test --experimental-test-isolation=none tests/*.test.mjs",
+    "report": "node build.mjs && node ops/report.mjs",
     "health": "node build.mjs && node tests/health.mjs"
   }
 }

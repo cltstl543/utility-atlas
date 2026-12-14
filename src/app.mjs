@@ -2,7 +2,9 @@ import { calculations, parseInput } from './math.mjs';
 
 const form = document.querySelector('form');
 if (form) {
-  const inputs = [...form.querySelectorAll('input')];
+  const cache = form.querySelector('#enable-cache');
+  const cacheFields = form.querySelector('#cache-values');
+  const cacheError = form.querySelector('#cache-error');
   const output = form.querySelector('output');
   const copy = form.querySelector('#copy');
   const message = form.querySelector('#message');
@@ -12,6 +14,11 @@ if (form) {
   function update() {
     message.textContent = '';
     let valid = true;
+    if (cache) {
+      cacheFields.hidden = !cache.checked;
+      cacheError.textContent = '';
+    }
+    const inputs = [...form.querySelectorAll('input[type=text]')].filter(input => !input.closest('[hidden]'));
     const values = inputs.map(input => {
       const error = document.getElementById(input.id + '-error');
       try {
@@ -30,7 +37,16 @@ if (form) {
       output.textContent = 'Check the highlighted fields.';
       return;
     }
-    const rows = calculate(values);
+    let rows;
+    try {
+      rows = calculate(values);
+    } catch (error) {
+      if (!(error instanceof RangeError) || !cacheError) throw error;
+      cacheError.textContent = error.message;
+      output.textContent = 'Check the cache counts.';
+      copy.disabled = true;
+      return;
+    }
     resultText = rows.map(([label, value]) => label + ': ' + value).join('\n');
     output.replaceChildren(...rows.map(([label, value]) => {
       const row = document.createElement('span');

@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
@@ -34,3 +35,20 @@ jobs:
       - name: Compare production with this build
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: npm run health
+
+      - name: Notify IndexNow of verified production changes
+        if: github.event_name == 'push' && github.run_attempt == 1
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -eo pipefail
+          previous=$(mktemp -d)
+          git archive "$BEFORE" | tar -x -C "$previous"
+          node "$previous/build.mjs"
+          node ops/indexnow.mjs "$previous/public" --submit
+
+      - name: Weekly operations summary (Thursday UTC) and deployment baseline
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%u)" != 4 ]; then exit 0; fi
+          node ops/report.mjs
