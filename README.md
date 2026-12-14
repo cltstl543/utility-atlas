@@ -1,6 +1,6 @@
 # Utility Atlas
 
-[Production address](https://utility-atlas.linshb0512.workers.dev/) · [部署与回滚](docs/operations.md) · [变现评估](docs/monetization.md)
+[Production address](https://utility-atlas.linshb0512.workers.dev/) · [部署与回滚](docs/operations.md) · [变现评估](docs/opportunities.csv)
 
 Free browser calculators for API token costs, transfer time, cloud storage, data sizes, software subscriptions, bandwidth charges, video sizes and request volume. Values never need to leave the page. The production address may be running an earlier revision.
 
@@ -26,3 +26,9 @@ Open <http://127.0.0.1:3000/> for a basic preview. For Workers routing and heade
 Use a branch and PR. To add a calculator, provide one catalog entry and matching calculation, then add a known result and boundary tests. Include the units, limitations and a worked example. Check the generated page on mobile. Keep the original URL stable.
 
 For another language, preserve the calculation keys, separate translated copy, add locale-specific paths and self-canonicals, and link complete translations with reciprocal hreflang. Validate number entry and formatting for that locale. Only publish reviewed translations.
+
+## Search and operations
+
+[Search evidence and reporting guide](docs/growth.md) · [Demand hypotheses](docs/demand.csv) · [Commercial screening](docs/opportunities.csv) · [Sources](docs/sources.csv)
+
+Use `npm run report` to compare the current build with production. Public Actions summaries omit private metrics. Only public ownership values belong in ops/public.json. Analytics stays off without an authorized site identifier.
