@@ -86,3 +86,22 @@ test('private reporting uses only fixed endpoints, verifies search coverage and 
   await searchStats(days, [origin + '/'], true);
   assert.equal(submissions.length, 2);
 });
+
+test('analytics controls are opt-in and do not trigger bulk IndexNow notifications', () => {
+  const config = JSON.parse(readFileSync('ops/public.json'));
+  assert.throws(() => integrations({ ...config, cloudflareWebAnalytics: 'bad"token' }));
+  const { beacon } = integrations(config);
+  const current = pages('public');
+  const previous = new Map();
+  for (const [url, html] of current) {
+    assert.equal(html.includes('id="analytics" class="wrap" hidden'), Boolean(beacon));
+    assert.equal(html.includes('src="/measure.mjs"'), Boolean(beacon));
+    assert.doesNotMatch(html, /data-cf-beacon|cloudflareinsights\.com/);
+    if (beacon) assert.ok(html.includes('data-site="' + beacon + '"'));
+    previous.set(url, html.replace(/<div id="analytics"[\s\S]+?<\/footer>/, '</footer>'));
+  }
+  assert.deepEqual(changes(previous, current), []);
+  assert.doesNotMatch(readFileSync('public/404.html', 'utf8'), /measure\.mjs|share-view/);
+  assert.equal(readFileSync('public/privacy/index.html', 'utf8').includes('Optional analytics'), Boolean(beacon));
+  assert.equal(readFileSync('public/_headers', 'utf8').includes("connect-src 'none'"), !beacon);
+});

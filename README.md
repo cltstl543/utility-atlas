@@ -18,7 +18,7 @@ Open <http://127.0.0.1:3000/> for a basic preview. For Workers routing and heade
 - `src/catalog.mjs` holds stable IDs, English slugs, form fields, example inputs, explanations and related tools. `src/info.mjs` supplies the About, Privacy and Terms pages.
 - `src/math.mjs` parses decimal input into integers scaled by one billion. Products and quotients retain their exact ratios until half-up formatting. Integer counts reject punctuation. Inputs allow up to 15 integral digits and 9 decimal places. A comma in a decimal field means a decimal separator.
 - `build.mjs` renders HTML, JSON-LD, canonical links, sitemap and robots rules. It copies the small browser modules, CSS, two original SVGs and `_headers`. The deployment never serves the repository root.
-- `src/app.mjs` handles filtering, original fragment bookmarks, inline validation, live results, reset and copy. No inputs have a form submission name. CSP blocks outbound connections and form submissions.
+- `src/app.mjs` handles filtering, original fragment bookmarks, inline validation, live results, reset and copy. No inputs have a form submission name. CSP blocks form submissions. When analytics is configured, the only external script and connection allowed are the Cloudflare beacon and its reporting endpoint.
 - `tests/` covers examples, invalid inputs, rounding, local links, metadata, browser interactions and deployed files. The browser test is optional and separate from CI.
 
 ## Contributing
@@ -31,4 +31,6 @@ For another language, preserve the calculation keys, separate translated copy, a
 
 [Search evidence and reporting guide](docs/growth.md) · [Demand hypotheses](docs/demand.csv) · [Commercial screening](docs/opportunities.csv) · [Sources](docs/sources.csv)
 
-Use `npm run report` to compare the current build with production. Public Actions summaries omit private metrics. Only public ownership values belong in ops/public.json. Analytics stays off without an authorized site identifier.
+Use `npm run report` to compare the current build with production. Public Actions summaries omit private metrics. Only public ownership values belong in ops/public.json. Analytics requires a public site identifier and explicit consent on each page. Clear cloudflareWebAnalytics and rebuild to disable it site-wide.
+
+After building with analytics enabled, run `python3 tests/analytics.py` with Playwright and Chromium. The offline test intercepts all requests. Set `BEACON_PATH` to a local copy of the official beacon.min.js to check the actual reporting payload as well. Never generate test events on the production site.

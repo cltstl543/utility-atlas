@@ -22,7 +22,10 @@ export function pages(dir) {
 }
 
 export function changes(previous, current) {
-  const normalize = html => html?.replace(/Utility Atlas · v[\d.]+/, 'Utility Atlas').replace(/>\s+</g, '><');
+  // Consent controls and release numbers alone do not change search content.
+  const normalize = html => html?.replace(/Utility Atlas · v[\d.]+/, 'Utility Atlas')
+    .replace(/<div id="analytics"[^>]*>[\s\S]*?<\/div>\s*<script type="module" src="\/measure.mjs"><\/script>/, '')
+    .replace(/>\s+</g, '><');
   return [...new Set([...previous.keys(), ...current.keys()])].filter(url =>
     normalize(previous.get(url)) !== normalize(current.get(url)));
 }

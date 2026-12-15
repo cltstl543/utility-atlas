@@ -1,15 +1,24 @@
-// A visitor can share this view only. No tracking before consent or on previews.
-const target = document.querySelector('#share-view');
-if (target && location.origin === target.dataset.origin && !navigator.webdriver &&
-    navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl && !location.search && !location.hash) {
-  target.hidden = false;
-  target.addEventListener('click', () => {
-    target.disabled = true;
-    target.textContent = 'Analytics enabled for this page only';
+// Only offer one-page sharing on the exact production URL.
+const panel = document.querySelector('#analytics');
+const canonical = document.querySelector('link[rel="canonical"]');
+const eligible = () => location.href === canonical?.href && !navigator.webdriver &&
+  navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl;
+
+if (panel && eligible()) {
+  const button = panel.querySelector('button');
+  const status = panel.querySelector('[role="status"]');
+  panel.hidden = false;
+  button.addEventListener('click', event => {
+    if (!event.isTrusted || button.disabled || !eligible()) return;
+    button.disabled = true;
+    status.textContent = 'Loading analytics…';
     const script = document.createElement('script');
+    script.type = 'module';
     script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-    script.dataset.cfBeacon = JSON.stringify({ token: target.dataset.site, spa: false });
-    script.onerror = () => { target.textContent = 'Analytics unavailable'; };
-    document.head.append(script);
-  }, { once: true });
+    script.dataset.cfBeacon = JSON.stringify({ token: button.dataset.site, spa: false });
+    script.onload = () => { status.textContent = 'Analytics loaded for this page only.'; };
+    script.onerror = () => { status.textContent = 'Analytics unavailable.'; };
+    document.body.append(script);
+  });
+  window.addEventListener('hashchange', () => { panel.hidden = !eligible(); });
 }
