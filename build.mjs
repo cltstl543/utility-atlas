@@ -36,9 +36,9 @@ writeFileSync(out + '/' + key + '.txt', key);
 if (beacon) {
   copyFileSync('src/measure.mjs', out + '/measure.mjs');
   const headers = readFileSync('src/_headers', 'utf8').replace("connect-src 'none'",
-    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src https://cloudflareinsights.com");
+    "script-src 'self' https://static.cloudflareinsights.com/beacon.min.js; connect-src https://cloudflareinsights.com/cdn-cgi/rum");
   writeFileSync(out + '/_headers', headers);
-  info.privacy.sections[3] = ['Optional measurement', 'By default no analytics script runs. Selecting Share this page view loads Cloudflare Web Analytics for this page until you leave or reload. Cloudflare receives network and performance information such as IP address, page path, browser and referrer. We do not send calculator values as analytics events. The beacon uses no analytics cookies or persistent visitor identifiers. You can use every tool without sharing. There are no ads or affiliate links.'];
+  info.privacy.sections[3] = ['Optional analytics', 'We use Cloudflare Web Analytics to learn which pages people use and how quickly they load. It stays off unless you choose Share this page view in the footer. Cloudflare then processes your IP address, browser details, page path, performance data and any referring page the browser provides. We do not report calculator inputs or results. The beacon uses no analytics cookies or persistent visitor IDs. Your choice applies to this page only. Reload or leave to stop sharing. All tools work without analytics. We have no ads or affiliate links.'];
 }
 
 function page(route, title, description, body, type = 'WebPage', interactive = false) {
@@ -62,7 +62,6 @@ function page(route, title, description, body, type = 'WebPage', interactive = f
 <title>${escape(title)}${title.includes('Utility Atlas') ? '' : ' | Utility Atlas'}</title>
 <meta name="description" content="${escape(description)}">
 ${route === '/' ? meta : ''}
-${beacon && !missing ? '<script type="module" src="/measure.mjs"></script>' : ''}
 <meta name="theme-color" content="#11493e">
 ${missing ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
 <script type="application/ld+json">${JSON.stringify(schema)}</script>`}
@@ -77,11 +76,17 @@ ${interactive ? '<script type="module" src="/app.mjs"></script>' : ''}
 <a href="/#tools">All tools</a><a href="/about/">About</a>
 </nav></header>
 <main id="main" class="wrap">${body}</main>
-${beacon && !missing ? `<div class="wrap"><button hidden id="share-view" type="button" data-site="${beacon}" data-origin="${origin}">Share this page view with Cloudflare Web Analytics</button></div>` : ''}
 <footer><nav class="wrap" aria-label="Footer">
 <span>Utility Atlas · v${version}</span>
 <a href="/about/">About</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms</a>
-</nav></footer>
+</nav>
+${beacon && !missing ? `<div id="analytics" class="wrap" hidden>
+<p id="share-note">Optional · Help us measure usage and load times. Cloudflare Web Analytics receives this page’s path, referrer, browser and network details. Your calculations stay private.</p>
+<button type="button" id="share-view" aria-describedby="share-note" data-site="${beacon}">Share this page view</button>
+<p role="status"></p>
+</div>
+<script type="module" src="/measure.mjs"></script>` : ''}
+</footer>
 </body></html>
 `);
 }

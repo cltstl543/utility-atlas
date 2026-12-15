@@ -4,11 +4,15 @@ import https from 'node:https';
 import { origin } from '../src/catalog.mjs';
 
 const base = process.env.ATLAS_URL || origin;
-const { indexNowKey } = JSON.parse(readFileSync('ops/public.json'));
+const { indexNowKey, cloudflareWebAnalytics } = JSON.parse(readFileSync('ops/public.json'));
 const checks = [
   ['/' + indexNowKey + '.txt', 'text/plain', indexNowKey + '.txt'],
   ['/', 'text/html', 'index.html'],
   ['/api-token-cost/', 'text/html', 'api-token-cost/index.html'],
+  ...(cloudflareWebAnalytics ? [
+    ['/measure.mjs', 'javascript', 'measure.mjs'],
+    ['/privacy/', 'text/html', 'privacy/index.html']
+  ] : []),
   ['/app.mjs', 'javascript', 'app.mjs'],
   ['/math.mjs', 'javascript', 'math.mjs'],
   ['/style.css', 'text/css', 'style.css'],
@@ -50,6 +54,13 @@ for (const [path, type, local] of checks) {
       throw Error('Unexpected HTTP ' + response.status + ' ' + contentType);
     if (base === origin && !missing && type === 'text/html' && /noindex/i.test(response.headers['x-robots-tag'] || ''))
       throw Error('Production HTML has a noindex header');
+    if (cloudflareWebAnalytics && type === 'text/html' && !missing) {
+      const csp = response.headers['content-security-policy'] || '';
+      if (!csp.includes("script-src 'self' https://static.cloudflareinsights.com/beacon.min.js") ||
+          !csp.includes('connect-src https://cloudflareinsights.com/cdn-cgi/rum') ||
+          actual.includes('data-cf-beacon'))
+        throw Error('Unexpected analytics policy or automatic injection');
+    }
     // Cloudflare can append its own robots rules and local Wrangler injects a reload script.
     const matches = local === 'robots.txt' ? actual.includes('Sitemap: ' + origin + '/sitemap.xml')
       : type === 'text/html' ? actual.includes(expected.split('<body>')[1].split('</body>')[0]) && (base !== origin || actual === expected)
